@@ -52,8 +52,8 @@ void KeyboardController::loadParameters() {
     
     // 叉车参数
     private_nh_.param("fork_increment", fork_increment_, 0.05);
-    private_nh_.param("max_fork_height", max_fork_height_, 1.0);
-    private_nh_.param("min_fork_height", min_fork_height_, 0.0);
+    private_nh_.param("max_fork_height", max_fork_height_, 0.5);
+    private_nh_.param("min_fork_height", min_fork_height_, -0.1);
     
     ROS_INFO("[KeyboardController] Parameters loaded:");
     ROS_INFO("[KeyboardController]   velocity_increment: %.2f m/s", velocity_increment_);
