@@ -7,13 +7,14 @@ find_package(catkin REQUIRED COMPONENTS
   sensor_msgs
   geometry_msgs
   visualization_msgs
+  jarvis_msgs
 )
 
 find_package(Boost REQUIRED COMPONENTS system thread)
 
 catkin_package(
   INCLUDE_DIRS include
-  CATKIN_DEPENDS roscpp std_msgs sensor_msgs geometry_msgs visualization_msgs
+  CATKIN_DEPENDS roscpp std_msgs sensor_msgs geometry_msgs visualization_msgs jarvis_msgs
   DEPENDS Boost
 )
 
