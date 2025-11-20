@@ -12,6 +12,7 @@ find_package(catkin REQUIRED COMPONENTS
   nav_msgs
   tf
   gazebo_plugins
+  jarvis_msgs
 )
 
 find_package(gazebo REQUIRED)
@@ -20,7 +21,7 @@ find_package(Boost REQUIRED COMPONENTS thread)
 catkin_package(
   INCLUDE_DIRS include
   LIBRARIES gazebo_ros_steer_drive gazebo_ros_fork_lifter
-  CATKIN_DEPENDS gazebo_ros gazebo_msgs roscpp std_msgs geometry_msgs nav_msgs tf
+  CATKIN_DEPENDS gazebo_ros gazebo_msgs roscpp std_msgs geometry_msgs nav_msgs tf jarvis_msgs
   DEPENDS Boost
 )
 
