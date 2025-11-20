@@ -1,0 +1,17 @@
+int8 brush_speed_res 
+int8 brush_height_res
+int8 edge_brush_speed_res 
+int8 edge_brush_height_res
+int8 roll_mop_speed_res	
+int8 roll_mop_height_res	
+int8  dust_absorption_speed_res
+int8  dust_absorption_height_res	
+int8 suction_level_res		
+int8 squeegee_dust_mop_height_res 
+int8 work_status			
+int8 workstation_connect		
+int32 clean_warn			
+int8 clear_water_volume		
+int8 sewage_water_volume		
+int8 need_water_sewage		
+int8 station_state		

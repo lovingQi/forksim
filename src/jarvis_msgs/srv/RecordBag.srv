@@ -1,0 +1,5 @@
+bool data # start/stop rosbag record service
+string name # map's name
+---
+bool success   # indicate successful run of triggered service
+string message # informational, e.g. for error messages

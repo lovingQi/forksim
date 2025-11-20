@@ -1,0 +1,8 @@
+int8 workstation_connect
+int8 clean_warn
+int8 clear_water_volume
+int8 sewage_water_volume
+int8 clean_mode
+int8 need_water_sewage
+int8 squeeegee_dust_mop_stats
+

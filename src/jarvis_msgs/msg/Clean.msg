@@ -1,0 +1,10 @@
+int8 water_inject
+int8 brush_height
+int8 brush_speed
+int8 squeeegee_dust_mop_up
+int8 water_spray_level
+int8 scution_level
+int8 disinfection_spray_on
+int8 spray_volume
+int8 spray_distance
+int8 automatic_liquid_filling

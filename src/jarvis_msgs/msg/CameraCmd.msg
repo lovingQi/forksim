@@ -1,0 +1,5 @@
+string cmd
+string pallet_type
+float32 pallet_width
+float32 pallet_height
+float32 pallet_distance

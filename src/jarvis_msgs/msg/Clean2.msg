@@ -1,0 +1,12 @@
+int8 brush_speed 
+int8 brush_height
+int8 edge_brush_speed	
+int8 edge_brush_height
+int8 roll_mop_speed	
+int8 roll_mop_height
+int8 dust_absorption_speed
+int8 dust_absorption_height
+int8 scution_level 
+int8 squeegee_dust_mop_height    
+int8 water_spray_level
+int8 clean_state			

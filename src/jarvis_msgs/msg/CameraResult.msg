@@ -1,0 +1,12 @@
+int32 mode
+int32 index
+string type
+float32 f_1
+float32 f_2
+float32 f_3
+float32 f_4
+int32 i_1
+int32 i_2
+int32 i_3
+int32 i_4
+string timestamp
