@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- 
+    Forklift Accessories
+    
+    This file includes optional sensor configurations that can be enabled
+    via environment variables.
+  -->
+
+  <!-- SICK Laser Scanner -->
+  <xacro:if value="$(optenv FORKLIFT_LASER 0)">
+    <xacro:include filename="$(find forklift_description)/urdf/accessories/sick_laser.urdf.xacro" />
+  </xacro:if>
+
+  <!-- Kinect Sensor -->
+  <xacro:if value="$(optenv FORKLIFT_KINECT 0)">
+    <xacro:include filename="$(find forklift_description)/urdf/accessories/kinect_mount.urdf.xacro" />
+  </xacro:if>
+
+  <!-- Velodyne LiDAR -->
+  <xacro:if value="$(optenv FORKLIFT_VELODYNE 0)">
+    <xacro:include filename="$(find forklift_description)/urdf/accessories/velodyne_mount.urdf.xacro" />
+  </xacro:if>
+
+  <!-- Camera -->
+  <xacro:if value="$(optenv FORKLIFT_CAMERA 0)">
+    <xacro:include filename="$(find forklift_description)/urdf/accessories/camera_mount.urdf.xacro" />
+  </xacro:if>
+
+</robot>
+

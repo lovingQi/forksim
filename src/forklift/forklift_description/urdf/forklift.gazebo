@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  
+  <!-- Arguments -->
+  <xacro:arg name="controller_prefix" default=""/>
+  <xacro:arg name="sensor_prefix" default=""/>
+  <xacro:arg name="use_gpu" default="true"/>
+
+  <!-- ros_control plugin -->
+  <gazebo>
+    <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
+    </plugin>
+  </gazebo>
+
+  <!-- Steer drive controller -->
+  <gazebo>
+    <plugin name="steer_drive_controller" filename="libgazebo_ros_steer_drive.so">
+      <alwaysOn>true</alwaysOn>
+      <updateRate>100</updateRate>
+      <steerJoint>base2steer_joint</steerJoint>
+      <driveJoint>steer2sd_wheel_joint</driveJoint>
+      <fixedWheelLeftJoint>base2fixed_left_wheel_joint</fixedWheelLeftJoint>
+      <fixedWheelRightJoint>base2fixed_right_wheel_joint</fixedWheelRightJoint>
+
+      <wheelDiameter>0.16</wheelDiameter>
+      <steeringFixWheelDistanceX>1.190</steeringFixWheelDistanceX>
+      <steeringFixWheelDistanceY>0.0</steeringFixWheelDistanceY>
+      
+      <steerTorque>1000</steerTorque>
+      <driveTorque>1000</driveTorque>
+
+      <commandTopic>/cmd_vel</commandTopic>
+      <odometryTopic>odom</odometryTopic>
+      <odometryFrame>/world</odometryFrame>
+      <robotBaseFrame>base_footprint</robotBaseFrame>
+      <odometrySource>encoder</odometrySource>
+      <odomEncSteeringAngleOffset>0.01</odomEncSteeringAngleOffset>
+
+      <publishWheelJointState>true</publishWheelJointState>
+    </plugin>
+  </gazebo>
+
+  <!-- Fork lifter controller -->
+  <gazebo>
+    <plugin name="fork_lifter_controller" filename="libgazebo_ros_fork_lifter.so">
+      <alwaysOn>true</alwaysOn>
+      <updateRate>100</updateRate>
+
+      <forkJoint>fork_joint</forkJoint>
+      <forkTorque>100000</forkTorque>
+      <pidP>100000</pidP>
+
+      <commandTopic>$(arg controller_prefix)cmd_fork</commandTopic>
+      <robotBaseFrame>base_footprint</robotBaseFrame>
+      <useVelocityControl>true</useVelocityControl>
+
+      <publishJointState>true</publishJointState>
+    </plugin>
+  </gazebo>
+
+  <!-- Gazebo materials -->
+  <gazebo reference="steer_link">
+    <material>Gazebo/Orange</material>
+  </gazebo>
+
+  <gazebo reference="base_link">
+    <material>Gazebo/Red</material>
+  </gazebo>
+
+  <gazebo reference="left_fork">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <gazebo reference="right_fork">
+    <material>Gazebo/Grey</material>
+  </gazebo>
+
+  <gazebo reference="sd_wheel_link">
+    <material>Gazebo/Black</material>
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <gazebo reference="fixed_left_wheel_link">
+    <material>Gazebo/Grey</material>
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <gazebo reference="fixed_right_wheel_link">
+    <material>Gazebo/Grey</material>
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+</robot>
+

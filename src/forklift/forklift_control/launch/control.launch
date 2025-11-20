@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="controller_prefix" default=""/>
+
+  <!-- Load control parameters -->
+  <rosparam command="load" file="$(find forklift_control)/config/control.yaml" />
+
+  <!-- Twist multiplexer for managing multiple velocity command sources -->
+  <node pkg="twist_mux" type="twist_mux" name="twist_mux">
+    <rosparam command="load" file="$(find forklift_control)/config/twist_mux.yaml" />
+    <remap from="cmd_vel_out" to="$(arg controller_prefix)cmd_vel"/>
+  </node>
+
+  <node name="forklift_control_info" pkg="rostopic" type="rostopic" 
+        args="echo -n 1 /$(arg controller_prefix)cmd_vel" output="screen"/>
+
+</launch>
+

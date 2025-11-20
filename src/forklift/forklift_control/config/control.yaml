@@ -1,0 +1,24 @@
+# Forklift Control Configuration
+
+# Steering and drive control parameters
+steer_drive:
+  wheel_diameter: 0.16  # meters
+  steering_fix_wheel_distance_x: 1.190  # meters
+  steering_fix_wheel_distance_y: 0.0  # meters
+  
+  steer_torque: 1000  # Nm
+  drive_torque: 1000  # Nm
+  
+  update_rate: 100  # Hz
+  
+  # Odometry parameters
+  odom_enc_steering_angle_offset: 0.01  # radians
+  publish_wheel_joint_state: true
+
+# Velocity limits
+velocity_limits:
+  max_linear_velocity: 1.0  # m/s
+  max_angular_velocity: 1.0  # rad/s
+  max_linear_acceleration: 0.5  # m/s^2
+  max_angular_acceleration: 1.0  # rad/s^2
+

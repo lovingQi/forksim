@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- Velodyne LiDAR Mount -->
+  <xacro:property name="velodyne_model" value="$(optenv FORKLIFT_VELODYNE_MODEL VLP16)" />
+
+  <!-- Include Velodyne description -->
+  <xacro:if value="${velodyne_model == 'VLP16'}">
+    <xacro:include filename="$(find velodyne_description)/urdf/VLP-16.urdf.xacro"/>
+    <xacro:VLP-16 
+      parent="sensor_mount" 
+      name="velodyne" 
+      topic="$(optenv FORKLIFT_VELODYNE_TOPIC velodyne_points)" 
+      hz="10" 
+      samples="440" 
+      gpu="false">
+      <origin xyz="$(optenv FORKLIFT_VELODYNE_OFFSET 0 0 0.1)" 
+              rpy="$(optenv FORKLIFT_VELODYNE_RPY 0 0 0)" />
+    </xacro:VLP-16>
+  </xacro:if>
+
+  <xacro:if value="${velodyne_model == 'HDL32E'}">
+    <xacro:include filename="$(find velodyne_description)/urdf/HDL-32E.urdf.xacro"/>
+    <xacro:HDL-32E 
+      parent="sensor_mount" 
+      name="velodyne" 
+      topic="$(optenv FORKLIFT_VELODYNE_TOPIC velodyne_points)" 
+      hz="10" 
+      samples="440" 
+      gpu="false">
+      <origin xyz="$(optenv FORKLIFT_VELODYNE_OFFSET 0 0 0.1)" 
+              rpy="$(optenv FORKLIFT_VELODYNE_RPY 0 0 0)" />
+    </xacro:HDL-32E>
+  </xacro:if>
+
+</robot>
+

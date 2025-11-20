@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<launch>
+  
+  <!-- ========== 设置Gazebo插件路径（必须在最外层）========== -->
+  <env name="GAZEBO_PLUGIN_PATH" value="$(find forklift_gazebo_plugins)/../../devel/lib:$(optenv GAZEBO_PLUGIN_PATH)" />
+  <!-- ========== 参数配置 ========== -->
+  <arg name="world_file" default="$(find scene)/worlds/world.world"/>
+  <arg name="gui" default="true"/>
+  <arg name="rviz" default="true"/>
+  <arg name="paused" default="false"/>
+  
+  <!-- ========== 1. 启动Gazebo仿真环境 ========== -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_file)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="use_sim_time" value="true"/>
+    <arg name="headless" value="false"/>
+    <arg name="debug" value="false"/>
+  </include>
+  
+  <!-- ========== 2. 加载机器人描述到参数服务器 ========== -->
+  <param name="robot_description" 
+         command="$(find xacro)/xacro '$(find forklift_description)/urdf/forklift.urdf.xacro'
+                  use_gpu:=true" />
+  
+  <!-- ========== 3. 启动robot_state_publisher ========== -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher">
+    <param name="publish_frequency" value="50.0"/>
+  </node>
+  
+  <!-- ========== 4. 在Gazebo中生成叉车机器人 ========== -->
+  <node name="spawn_forklift" pkg="gazebo_ros" type="spawn_model"
+        args="-urdf -model forklift -param robot_description -x 0 -y 0 -z 0.5"
+        output="screen"/>
+  
+  <!-- ========== 5. 启动键盘控制器节点 ========== -->
+  <node name="keyboard_controller" pkg="forklift_test" type="keyboard_controller_node" 
+        output="screen" required="true" launch-prefix="xterm -e">
+    <rosparam command="load" file="$(find forklift_test)/config/control_params.yaml"/>
+  </node>
+  
+  <!-- ========== 6. 启动转向适配器节点 ========== -->
+  <node name="steering_adapter" pkg="forklift_control" type="steering_adapter_node" 
+        output="screen">
+    <rosparam command="load" file="$(find forklift_test)/config/steering_adapter.yaml"/>
+    <!-- 输入话题映射 -->
+    <remap from="control/steering_angle" to="/control/steering_angle"/>
+    <remap from="control/wheel_velocity" to="/control/wheel_velocity"/>
+    <!-- 输出话题映射 -->
+    <remap from="cmd_vel" to="/cmd_vel"/>
+  </node>
+  
+  <!-- ========== 7. 启动叉车控制节点 ========== -->
+  <node name="fork_control" pkg="forklift_control" type="fork_control_node" 
+        output="screen">
+    <param name="visualize" value="true"/>
+    <param name="lift_threshold" value="0.05"/>
+    <param name="fork_max_speed" value="0.1"/>
+    <param name="heartbeat_rate" value="0.5"/>
+    <param name="update_rate" value="20"/>
+  </node>
+  
+  <!-- ========== 8. 启动RViz可视化（可选） ========== -->
+  <group if="$(arg rviz)">
+    <node name="rviz" pkg="rviz" type="rviz" 
+          args="-d $(find forklift_test)/rviz/forklift_test.rviz" 
+          required="false"/>
+  </group>
+  
+  <!-- ========== 信息提示 ========== -->
+  <node name="launch_info" pkg="rostopic" type="rostopic" 
+        args="echo -c '
+╔════════════════════════════════════════════════════════════╗
+║         Forklift Test Environment Started                 ║
+╠════════════════════════════════════════════════════════════╣
+║ Components Running:                                        ║
+║   ✓ Gazebo Simulation                                      ║
+║   ✓ Forklift Robot Model                                   ║
+║   ✓ Keyboard Controller (in separate terminal)            ║
+║   ✓ Steering Adapter                                       ║
+║   ✓ Fork Control                                           ║
+║   ✓ RViz Visualization                                     ║
+╠════════════════════════════════════════════════════════════╣
+║ Control the forklift using the keyboard terminal:         ║
+║   - Arrow keys for movement and steering                   ║
+║   - U/D for fork up/down                                   ║
+║   - Space to reset, Q to quit                              ║
+╚════════════════════════════════════════════════════════════╝
+        '" 
+        output="screen" 
+        launch-prefix="bash -c 'sleep 3; $0 $@' "/>
+
+</launch>
+

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<launch>
+
+  <!-- Fork control node -->
+  <node name="fork_control_node" pkg="forklift_control" type="fork_control_node" output="screen">
+    <rosparam command="load" file="$(find forklift_control)/config/fork_control.yaml" />
+  </node>
+
+  <node name="fork_status_info" pkg="rostopic" type="rostopic" 
+        args="echo -n 1 /fork/status" output="screen"/>
+
+</launch>
+

@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<launch>
+
+  <!-- Steering adapter node -->
+  <node name="steering_adapter" pkg="forklift_control" type="steering_adapter_node" output="screen">
+    <!-- 叉车参数 -->
+    <param name="wheel_diameter" value="0.16"/>      <!-- 轮直径 (m) -->
+    <param name="wheelbase" value="1.190"/>          <!-- 轴距 (m) -->
+    <param name="control_rate" value="50.0"/>        <!-- 控制频率 (Hz) -->
+    
+    <!-- PD控制参数（用于转角速度计算） -->
+    <param name="kp_steering" value="2.0"/>
+    <param name="kd_steering" value="0.1"/>
+    
+    <!-- 话题重映射 -->
+    <!-- 输入：你的程序发布的控制量 -->
+    <remap from="control/steering_angle" to="/your_controller/steering_angle"/>
+    <remap from="control/wheel_velocity" to="/your_controller/wheel_velocity"/>
+    
+    <!-- 输出：发送给 Gazebo 的 cmd_vel -->
+    <remap from="cmd_vel" to="/cmd_vel"/>
+  </node>
+
+  <!-- 可选：启动 twist_mux -->
+  <include file="$(find forklift_control)/launch/control.launch"/>
+
+</launch>
+

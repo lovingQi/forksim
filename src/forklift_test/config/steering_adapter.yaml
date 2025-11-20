@@ -1,0 +1,13 @@
+# Forklift Test - Steering Adapter Parameters
+
+# 叉车物理参数（与forklift.gazebo中的配置保持一致）
+wheel_diameter: 0.16         # 轮直径 (m)
+wheelbase: 1.190             # 轴距 (m) - 前舵轮到后固定轮的距离
+
+# 控制频率
+control_rate: 50.0           # 控制循环频率 (Hz)
+
+# PD控制参数（用于转向角速度计算）
+kp_steering: 2.0             # 比例增益
+kd_steering: 0.1             # 微分增益
+

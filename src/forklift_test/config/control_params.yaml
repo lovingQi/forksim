@@ -1,0 +1,20 @@
+# Forklift Test - Keyboard Control Parameters
+
+# 速度控制参数
+velocity_increment: 0.1      # 每次按键速度增量 (m/s)
+max_velocity: 2.0            # 最大前进速度 (m/s)
+min_velocity: -2.0           # 最大倒车速度 (m/s)
+
+# 转向控制参数
+steering_increment: 0.1      # 每次按键转向增量 (rad, 约5.7度)
+max_steering: 1.57           # 最大转向角 (rad, 90度)
+min_steering: -1.57          # 最小转向角 (rad, -90度)
+
+# 叉车控制参数
+fork_increment: 0.05         # 每次按键叉车高度增量 (m, 5cm)
+max_fork_height: 1.0         # 最大叉车高度 (m)
+min_fork_height: 0.0         # 最小叉车高度 (m)
+
+# 发布频率
+publish_rate: 50.0           # 命令发布频率 (Hz)
+

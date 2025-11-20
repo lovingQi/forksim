@@ -1,0 +1,24 @@
+# Fork Control Configuration
+
+fork_control:
+  # Fork movement parameters
+  fork_max_speed: 0.04  # m/s - maximum fork lifting/lowering speed
+  lift_threshold: 0.05  # m - threshold to determine if fork is "high"
+  
+  # Control loop parameters
+  heartbeat_rate: 0.1  # seconds - rate for publishing fork status reports
+  update_rate: 10  # Hz - rate for interpolated commands
+  
+  # Visualization
+  visualize: true  # Enable RViz visualization markers
+  
+  # Fork position limits
+  fork_min_height: -0.1  # m - minimum fork height (support legs)
+  fork_max_height: 0.5  # m - maximum fork height
+  
+  # PID parameters (if using position control)
+  pid:
+    p: 100000
+    i: 0
+    d: 10
+

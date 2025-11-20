@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="tf_prefix" default=""/>
+  <arg name="use_gpu" default="true"/>
+
+  <!-- Load robot description -->
+  <param name="robot_description" 
+         command="$(find xacro)/xacro '$(find forklift_description)/urdf/forklift.urdf.xacro'
+                  tf_prefix:=$(arg tf_prefix)
+                  use_gpu:=$(arg use_gpu)" />
+
+  <!-- Robot state publisher -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher">
+    <param name="tf_prefix" value="$(arg tf_prefix)"/>
+  </node>
+
+  <!-- Joint state publisher (for testing without Gazebo) -->
+  <node name="joint_state_publisher" pkg="joint_state_publisher" type="joint_state_publisher">
+    <param name="use_gui" value="false"/>
+  </node>
+
+</launch>
+

@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<launch>
+
+  <!-- Keyboard teleoperation -->
+  <node pkg="teleop_twist_keyboard" type="teleop_twist_keyboard.py" name="teleop_twist_keyboard" output="screen">
+    <remap from="cmd_vel" to="joy_teleop/cmd_vel"/>
+    <param name="speed" value="0.5"/>
+    <param name="turn" value="0.5"/>
+  </node>
+
+  <!-- Instructions -->
+  <node name="teleop_instructions" pkg="rostopic" type="rostopic" 
+        args="echo -c 'Use keyboard to control the forklift:
+        - i/k: forward/backward
+        - j/l: turn left/right
+        - u/o: forward left/right
+        - m/.: backward left/right
+        - q/z: increase/decrease speed
+        - space: stop
+        
+        Fork control (use separate terminal):
+        rostopic pub /fork/command std_msgs/Float64 \"data: 0.2\"  # lift up
+        rostopic pub /fork/command std_msgs/Float64 \"data: 0.0\"  # lower down
+        '" output="screen" launch-prefix="bash -c 'sleep 2; $0 $@' "/>
+
+</launch>
+

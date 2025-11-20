@@ -1,0 +1,266 @@
+<?xml version="1.0"?>
+<robot name="forklift" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- Properties -->
+  <xacro:property name="PI" value="3.1415926535897931" />
+  
+  <!-- Fork properties -->
+  <xacro:property name="forks_pidP" value="2000" />
+  <xacro:property name="forks_pidI" value="0" />
+  <xacro:property name="forks_pidD" value="10" />
+  <xacro:property name="forks_low" value="0.08" />    
+  <xacro:property name="forks_high" value="0.2" />
+  <xacro:property name="forks_maxeffort" value="1000" />
+
+  <!-- Arguments -->
+  <xacro:arg name="tf_prefix" default=""/>
+  <xacro:arg name="controller_prefix" default=""/>
+  <xacro:arg name="sensor_prefix" default=""/>
+  <xacro:arg name="use_gpu" default="true"/>
+
+  <!-- Import Gazebo customization -->
+  <xacro:include filename="$(find forklift_description)/urdf/forklift.gazebo" />
+  
+  <!-- Import materials -->
+  <xacro:include filename="$(find forklift_description)/urdf/materials.xacro" />
+
+  <!-- Base footprint -->
+  <link name="base_footprint">
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0 0 0.050" rpy="0 0 0" />
+    <child link="base_link" />
+    <parent link="base_footprint"/>
+  </joint>
+
+  <!-- Base Link -->
+  <link name="base_link">
+    <inertial>
+      <mass value="20"/>
+      <inertia ixx="1" ixy="0" ixz="0" iyy="1" iyz="0" izz="1" />
+      <origin/>
+    </inertial>
+    <visual>
+      <origin xyz="0.8 0 0.4" rpy="0 0 0" />
+      <geometry>
+        <box size="0.4 0.55 0.75" />
+      </geometry>
+      <material name="red"/>
+    </visual>
+    <collision>
+      <origin xyz="0.8 0 0.1" rpy="0 0 0" />
+      <geometry>
+        <box size="0.4 0.55 0.005" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <!-- Fork mechanism -->
+  <link name="left_fork">
+    <inertial>
+      <mass value="1" />
+      <origin xyz="0 0 0.0" />
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0"
+               iyy="0.01" iyz="0.0" izz="0.01" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.1 0.01" />
+      </geometry>
+      <material name="grey" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.1 0.01" />
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="right_fork">
+    <inertial>
+      <mass value="1" />
+      <origin xyz="0 0 0.0" />
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0"
+               iyy="0.01" iyz="0.0" izz="0.01" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.1 0.01" />
+      </geometry>
+      <material name="grey" />
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.1 0.01" />
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="base_fork">
+    <inertial>
+      <mass value="0.1" />
+      <origin xyz="0 0 0.0" />
+      <inertia ixx="0.01" ixy="0.0" ixz="0.0"
+               iyy="0.01" iyz="0.0" izz="0.01" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.01 0.01 0.01" />
+      </geometry>
+      <material name="grey" />
+    </visual>
+  </link>
+
+  <!-- Fork joints -->
+  <joint name="left_fork_joint" type="fixed">
+    <origin xyz="0 0.205 0.0" rpy="0 0 0" />
+    <child link="left_fork" />
+    <parent link="base_fork"/>
+  </joint>
+
+  <joint name="right_fork_joint" type="fixed">
+    <origin xyz="0 -0.205 0.0" rpy="0 0 0" />
+    <child link="right_fork" />
+    <parent link="base_fork"/>
+  </joint>
+
+  <joint name="fork_joint" type="prismatic">
+    <origin xyz="0.18 0.0 0.0" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="base_fork"/>
+    <axis xyz="0 0 1" />
+    <limit lower="-1" upper="1" effort="1000" velocity="100" />
+  </joint>
+
+  <!-- Steering mechanism -->
+  <link name="steer_link">
+    <inertial>
+      <mass value="0.01"/>
+      <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001" />
+      <origin/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.1 0.1" />
+      </geometry>
+      <material name="orange"/>
+    </visual>
+  </link>
+  
+  <link name="sd_wheel_link">
+    <inertial>
+      <mass value="10"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+      <origin/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57 0 0" />
+      <geometry>
+        <cylinder radius="0.08" length="0.04" />
+      </geometry>
+      <material name="black"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57 0 0" />
+      <geometry>
+        <cylinder radius="0.08" length="0.04" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="base2steer_joint" type="revolute">
+    <parent link="base_link"/>
+    <child link="steer_link"/>
+    <limit effort="10000.0" lower="-1.57" upper="1.57" velocity="100"/>
+    <origin xyz="1.190 0 0.04" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+  </joint>
+
+  <joint name="steer2sd_wheel_joint" type="continuous">
+    <parent link="steer_link"/>
+    <child link="sd_wheel_link"/>
+    <limit effort="10000.0" velocity="100"/>
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+
+  <!-- Fixed wheels -->
+  <link name="fixed_left_wheel_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+      <origin/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.08" />
+      </geometry>
+      <material name="gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.08" />
+      </geometry>
+    </collision>
+  </link>
+  
+  <joint name="base2fixed_left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="fixed_left_wheel_link"/>
+    <origin xyz="0 0.205 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+  
+  <link name="fixed_right_wheel_link">
+    <inertial>
+      <mass value="0.1"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01" />
+      <origin/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="1.57 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.08" />
+      </geometry>
+      <material name="gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.57 0 0" />
+      <geometry>
+        <cylinder radius="0.04" length="0.08" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="base2fixed_right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="fixed_right_wheel_link"/>
+    <origin xyz="0 -0.205 0" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+  </joint>
+
+  <!-- Sensor mount points -->
+  <link name="sensor_mount"/>
+  <joint name="sensor_mount_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="sensor_mount"/>
+    <origin xyz="0.5 0 0.7" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Include accessories -->
+  <xacro:include filename="$(find forklift_description)/urdf/accessories.urdf.xacro" />
+
+  <!-- Optional custom includes -->
+  <xacro:include filename="$(optenv FORKLIFT_URDF_EXTRAS empty.urdf)" />
+
+</robot>
+
