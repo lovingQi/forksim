@@ -55,7 +55,7 @@ void GazeboRosSteerDrive::Load ( physics::ModelPtr _parent, sdf::ElementPtr _sdf
     gazebo_ros_->getParameter<std::string> ( odometry_frame_, "odometryFrame", "odom" );
     gazebo_ros_->getParameter<std::string> ( odometry_enc_topic_, "odometryEncTopic", "odom_enc" );
     gazebo_ros_->getParameter<std::string> ( odometry_enc_child_frame_, "odometryEncChildFrame", "odom_enc" );
-    gazebo_ros_->getParameter<std::string> ( odometry_flt_topic_, "odometryFltTopic", "jodom_flt" );
+    gazebo_ros_->getParameter<std::string> ( odometry_flt_topic_, "odometryFltTopic", "jodom" );
 
     gazebo_ros_->getParameter<std::string> ( robot_base_frame_, "robotBaseFrame", "base_link" );
 

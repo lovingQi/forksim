@@ -20,6 +20,10 @@
   </include>
   
   <!-- ========== 2. 加载机器人描述到参数服务器 ========== -->
+  <!-- 启用激光雷达传感器 -->
+  <env name="FORKLIFT_LASER" value="1" />
+  <env name="FORKLIFT_LASER_TOPIC" value="scan" />
+  
   <param name="robot_description" 
          command="$(find xacro)/xacro '$(find forklift_description)/urdf/forklift.urdf.xacro'
                   use_gpu:=true" />
