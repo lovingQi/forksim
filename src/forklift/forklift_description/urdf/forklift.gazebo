@@ -35,6 +35,7 @@
       <robotBaseFrame>base_footprint</robotBaseFrame>
       <odometrySource>encoder</odometrySource>
       <odomEncSteeringAngleOffset>0.01</odomEncSteeringAngleOffset>
+      <odometryFltTopic>jodom_flt</odometryFltTopic>
 
       <publishWheelJointState>true</publishWheelJointState>
     </plugin>

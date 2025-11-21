@@ -14,6 +14,7 @@
 #include <geometry_msgs/Pose2D.h>
 #include <nav_msgs/Odometry.h>
 #include <sensor_msgs/JointState.h>
+#include <jarvis_msgs/OdomFlt.h>
 
 // Custom Callback Queue
 #include <ros/callback_queue.h>
@@ -89,11 +90,13 @@ private:
     std::string odometry_frame_;
     std::string odometry_enc_topic_;
     std::string odometry_enc_child_frame_;
+    std::string odometry_flt_topic_;
     std::string robot_base_frame_;
 
     // ROS STUFF
     ros::Publisher odometry_publisher_;
     ros::Publisher odometry_enc_publisher_;
+    ros::Publisher odometry_flt_publisher_;
     ros::Subscriber cmd_vel_subscriber_;
     boost::shared_ptr<tf::TransformBroadcaster> transform_broadcaster_;
     sensor_msgs::JointState joint_state_;

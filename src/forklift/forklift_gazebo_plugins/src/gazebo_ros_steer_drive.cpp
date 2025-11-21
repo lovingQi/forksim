@@ -55,6 +55,7 @@ void GazeboRosSteerDrive::Load ( physics::ModelPtr _parent, sdf::ElementPtr _sdf
     gazebo_ros_->getParameter<std::string> ( odometry_frame_, "odometryFrame", "odom" );
     gazebo_ros_->getParameter<std::string> ( odometry_enc_topic_, "odometryEncTopic", "odom_enc" );
     gazebo_ros_->getParameter<std::string> ( odometry_enc_child_frame_, "odometryEncChildFrame", "odom_enc" );
+    gazebo_ros_->getParameter<std::string> ( odometry_flt_topic_, "odometryFltTopic", "jodom_flt" );
 
     gazebo_ros_->getParameter<std::string> ( robot_base_frame_, "robotBaseFrame", "base_link" );
 
@@ -138,6 +139,9 @@ void GazeboRosSteerDrive::Load ( physics::ModelPtr _parent, sdf::ElementPtr _sdf
 
     odometry_enc_publisher_ = gazebo_ros_->node()->advertise<nav_msgs::Odometry> ( odometry_enc_topic_, 1 );
     ROS_INFO ( "%s: Advertise odom on %s !", gazebo_ros_->info(), odometry_enc_topic_.c_str() );
+
+    odometry_flt_publisher_ = gazebo_ros_->node()->advertise<jarvis_msgs::OdomFlt> ( odometry_flt_topic_, 1 );
+    ROS_INFO ( "%s: Advertise jodom_flt on %s !", gazebo_ros_->info(), odometry_flt_topic_.c_str() );
 
     // Todo add state publisher here(!)...
 
@@ -454,6 +458,31 @@ void GazeboRosSteerDrive::publishOdometry ( double step_time )
       odom_enc_.header.frame_id = odom_frame; // Note - this is typically /world
       odom_enc_.child_frame_id = odom_enc_child_frame;
       odometry_enc_publisher_.publish ( odom_enc_ );
+    }
+
+    // publish OdomFlt message
+    {
+      jarvis_msgs::OdomFlt odom_flt;
+      
+      // 使用与/odom相同的数据源
+      nav_msgs::Odometry odom_for_flt;
+      if ( odom_source_ == ENCODER ) {
+        odom_for_flt = odom_enc_;
+      } else {
+        odom_for_flt = odom_;
+      }
+      
+      // 填充字段
+      odom_flt.stamp = current_time.toSec();
+      odom_flt.x = odom_for_flt.pose.pose.position.x;
+      odom_flt.y = odom_for_flt.pose.pose.position.y;
+      odom_flt.t = tf::getYaw(odom_for_flt.pose.pose.orientation);
+      odom_flt.v = odom_for_flt.twist.twist.linear.x;
+      odom_flt.w = odom_for_flt.twist.twist.angular.z;
+      odom_flt.motor = true;
+      odom_flt.charging = false;
+      
+      odometry_flt_publisher_.publish(odom_flt);
     }
 }
 
