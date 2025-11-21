@@ -12,6 +12,7 @@
 #include <sensor_msgs/JointState.h>
 #include <boost/thread/mutex.hpp>
 #include <cmath>
+#include <jarvis_msgs/VelSingleSteer.h>
 
 class SteeringAdapter {
 private:
@@ -20,6 +21,8 @@ private:
     ros::Subscriber steering_angle_sub_;
     ros::Subscriber wheel_velocity_sub_;
     ros::Subscriber joint_states_sub_;      // 订阅joint_states
+    ros::Subscriber vel_single_steer_sub_;  // 实车方案订阅者
+    bool use_real_robot_;                   // 是否使用实车方案
     
     double current_steering_angle_;  // 当前转角 (rad)
     double current_wheel_velocity_;  // 当前轮速 (m/s)
@@ -49,7 +52,8 @@ public:
         last_steering_angle_(0.0),
         actual_steering_angle_(0.0),
         actual_steering_velocity_(0.0),
-        joint_state_received_(false)
+        joint_state_received_(false),
+        use_real_robot_(false)
     {
         // 加载参数
         ros::NodeHandle private_nh("~");
@@ -60,15 +64,25 @@ public:
         private_nh.param("kd_steering", kd_steering_, 0.1);
         private_nh.param("steering_deadzone", steering_deadzone_, 0.001);  // 默认0.001 rad
         private_nh.param("max_steering_velocity", max_steering_velocity_, 1.0);  // 默认1.0 rad/s
+        private_nh.param("use_real_robot", use_real_robot_, true);
         
         // 发布者
         cmd_vel_pub_ = nh_.advertise<geometry_msgs::Twist>("cmd_vel", 10);
         
         // 订阅者 - 接收你的控制量
-        steering_angle_sub_ = nh_.subscribe("control/steering_angle", 10, 
-            &SteeringAdapter::steeringAngleCallback, this);
-        wheel_velocity_sub_ = nh_.subscribe("control/wheel_velocity", 10,
-            &SteeringAdapter::wheelVelocityCallback, this);
+        if (use_real_robot_) {
+            // 实车方案：订阅 jvel_flt
+            vel_single_steer_sub_ = nh_.subscribe("jvel_flt", 10,
+                &SteeringAdapter::velSingleSteerCallback, this);
+            ROS_INFO("[SteeringAdapter] Using REAL ROBOT mode - subscribing to jvel_flt");
+        } else {
+            // 仿真方案：订阅原有的两个话题
+            steering_angle_sub_ = nh_.subscribe("control/steering_angle", 10, 
+                &SteeringAdapter::steeringAngleCallback, this);
+            wheel_velocity_sub_ = nh_.subscribe("control/wheel_velocity", 10,
+                &SteeringAdapter::wheelVelocityCallback, this);
+            ROS_INFO("[SteeringAdapter] Using SIMULATION mode - subscribing to control/steering_angle and control/wheel_velocity");
+        }
         joint_states_sub_ = nh_.subscribe("/joint_states", 10,
             &SteeringAdapter::jointStatesCallback, this);
         
@@ -94,6 +108,12 @@ public:
     void wheelVelocityCallback(const std_msgs::Float64::ConstPtr& msg) {
         boost::mutex::scoped_lock lock(mutex_);
         current_wheel_velocity_ = msg->data;
+    }
+    
+    void velSingleSteerCallback(const jarvis_msgs::VelSingleSteer::ConstPtr& msg) {
+        boost::mutex::scoped_lock lock(mutex_);
+        current_steering_angle_ = msg->wheel_angle;
+        current_wheel_velocity_ = msg->wheel_speed;
     }
     
     void jointStatesCallback(const sensor_msgs::JointState::ConstPtr& msg) {

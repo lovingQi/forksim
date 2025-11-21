@@ -8,14 +8,22 @@
     <param name="wheelbase" value="1.190"/>          <!-- 轴距 (m) -->
     <param name="control_rate" value="50.0"/>        <!-- 控制频率 (Hz) -->
     
+    <!-- 控制模式选择 -->
+    <param name="use_real_robot" value="true"/>     <!-- false=仿真模式, true=实车模式 -->
+    
     <!-- PD控制参数（用于转角速度计算） -->
     <param name="kp_steering" value="2.0"/>
     <param name="kd_steering" value="0.1"/>
     
     <!-- 话题重映射 -->
+    <!-- 仿真模式 (use_real_robot=false) -->
     <!-- 输入：你的程序发布的控制量 -->
     <remap from="control/steering_angle" to="/your_controller/steering_angle"/>
     <remap from="control/wheel_velocity" to="/your_controller/wheel_velocity"/>
+    
+    <!-- 实车模式 (use_real_robot=true) -->
+    <!-- 输入：实车发布的 VelSingleSteer 消息 -->
+    <!-- <remap from="jvel_flt" to="/your_real_robot/jvel_flt"/> -->
     
     <!-- 输出：发送给 Gazebo 的 cmd_vel -->
     <remap from="cmd_vel" to="/cmd_vel"/>
