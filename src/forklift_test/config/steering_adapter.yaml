@@ -7,7 +7,9 @@ wheelbase: 1.190             # 轴距 (m) - 前舵轮到后固定轮的距离
 # 控制频率
 control_rate: 50.0           # 控制循环频率 (Hz)
 
-# PD控制参数（用于转向角速度计算）
+# PD闭环控制参数（用于转向角速度计算）
 kp_steering: 2.0             # 比例增益
 kd_steering: 0.1             # 微分增益
+steering_deadzone: 0.001     # 转向死区 (rad) - 约0.057度
+max_steering_velocity: 1.3684   # 最大转向角速度 (rad/s) - 约57度/秒
 
